@@ -1,0 +1,24 @@
+{
+  "name": "ais-phase3-automations",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AIS+ Skool Claude Phase 3 Automations, built on Trigger.dev.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "trigger dev",
+    "typecheck": "tsc --noEmit",
+    "deploy": "trigger deploy"
+  },
+  "dependencies": {
+    "@trigger.dev/sdk": "^4.8.5"
+  },
+  "devDependencies": {
+    "@trigger.dev/build": "^4.8.5",
+    "@types/node": "^24.19.2",
+    "trigger.dev": "^4.8.5",
+    "typescript": "^5.9.3"
+  }
+}
