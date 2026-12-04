@@ -1,8 +1,8 @@
 import { auth, sheets } from "@googleapis/sheets";
 
 export const TAB = "Sheet1";
-// Summary is last so its long text can spill into the empty cells to its right.
-export const HEADER = ["Date", "Topic", "Key findings", "Sources", "Status", "Run ID", "Summary"] as const;
+// Key findings is last so its long text can spill into the empty cells to its right.
+export const HEADER = ["Date", "Topic", "Summary", "Sources", "Status", "Run ID", "Key findings"] as const;
 export type Row = Partial<Record<(typeof HEADER)[number], string>>;
 
 // Column positions, 0-based, derived from HEADER so a reorder only means editing HEADER.
