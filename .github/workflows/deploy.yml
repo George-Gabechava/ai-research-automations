@@ -1,0 +1,35 @@
+name: Deploy to Trigger.dev (prod)
+
+# Every push to main deploys to prod. Nothing is pushed to main without George's approval.
+on:
+  push:
+    branches: [main]
+  # Lets you redeploy by hand from the Actions tab.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # Lets the job request a GitHub OIDC token. Trigger.dev's Trusted publishing
+  # checks it instead of an API key, so no secret is stored in GitHub.
+  id-token: write
+
+# 1 deploy at a time. A newer push waits instead of racing the one in progress.
+concurrency:
+  group: trigger-deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      # npm ci installs exactly what package-lock.json lists, so the CLI matches the SDK.
+      - run: npm ci
+      # Stops the deploy if the code has type errors.
+      - run: npm run typecheck
+      # Uses the trigger.dev CLI pinned in package.json, not @latest, so versions never drift.
+      - run: npx trigger deploy --auth-method oidc --native-build --env prod
