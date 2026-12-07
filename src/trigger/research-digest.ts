@@ -6,7 +6,7 @@ import { appendRow, makeSheets, readState, writeHeader, type Sheets } from "../l
 import { checkClaudeCredit, MODEL, synthesize, type TopicKind } from "../lib/synthesize";
 
 const TIMEZONE = "America/New_York";
-const MAX_ATTEMPTS = 3;
+const MAX_ATTEMPTS = 4;
 
 // 1 topic per run day. Keys are weekdays: 1 = Mon, 3 = Wed, 6 = Sat.
 // Query strings are first drafts. Tune them after the first few runs.
@@ -46,7 +46,6 @@ export const researchDigest = schedules.task({
   // 4 AM plus Trigger.dev's 60-minute default window, so each run finishes by about 5 AM.
   cron: { pattern: "0 4 * * 1,3,6", timezone: TIMEZONE },
   maxDuration: 600,
-  retry: { maxAttempts: MAX_ATTEMPTS, minTimeoutInMs: 30_000, maxTimeoutInMs: 120_000, factor: 2 },
   run: async (payload, { ctx }) => {
     const runId = ctx.run.id;
     // Cron runs pass a Date. Manual test triggers can pass an ISO string. Normalize both.

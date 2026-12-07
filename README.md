@@ -1,51 +1,50 @@
-# AIS-phase3-automations
+# AIS Phase 3 Automations
 
-AIS+ Skool Claude Phase 3 Automations
+Background jobs for AIS+ Skool Claude Phase 3, built on [Trigger.dev](https://trigger.dev) v4.
 
-## Environment variables
+## Tasks
 
-Secrets live in `.env`, which git ignores. `.env.example` lists the names and is safe to commit.
+| Task                 | Trigger                       | What it does                                                                                |
+| -------------------- | ----------------------------- | ------------------------------------------------------------------------------------------- |
+| `research-digest`    | Cron: Mon, Wed, Sat at 4 AM ET | Searches the web with Firecrawl, summarizes with Claude, and adds a row to a Google Sheet. |
+| `business-report`    | Webhook from n8n              | Turns a form submission into a `.docx` report in a Google Drive folder.                    |
+| `setup-drive-folder` | Manual, run once              | Creates the Drive folder that `business-report` writes to.                                 |
+| `check-env`          | Manual                        | Lists which environment variables are set. It never prints values.                         |
+| `hello-world`        | Manual                        | Sample task.                                                                                |
 
-1. Create your file: `cp .env.example .env` (skip if `.env` exists).
-2. Fill in the values below.
-3. Run `npm run dev`, then run the `check-env` task from the Trigger.dev test page. It lists which variables are set and never prints values.
+## Quick start
 
-### Using a variable in a task
+Requires Node 24 and a Trigger.dev account.
 
-```ts
-import { requireEnv } from "../lib/env";
+1. `npm install`
+2. Create `.env` in the project root. Add every name from `ENV_NAMES` in [src/lib/env.ts](src/lib/env.ts).
+3. `npm run dev`
+4. In the Trigger.dev dashboard, run `check-env` to confirm all variables are set.
 
-// inside run()
-const apiKey = requireEnv("ANTHROPIC_API_KEY");
-```
+## Scripts
 
-To add a variable, add its name to `ENV_NAMES` in `src/lib/env.ts` and to `.env.example`.
+| Script              | What it does                                              |
+| ------------------- | --------------------------------------------------------- |
+| `npm run dev`       | Runs tasks locally and registers them with the dashboard. |
+| `npm run typecheck` | Checks types without building.                            |
+| `npm run deploy`    | Deploys to prod by hand.                                  |
 
-### Google Sheet
+## Deploy
 
-`GOOGLE_SHEET_ID` is the part of the sheet URL between `/d/` and `/edit`. The `research-digest` task writes to the first tab, `Sheet1`, and adds the header row itself if the tab is empty.
+Every push to `main` deploys to prod through [.github/workflows/deploy.yml](.github/workflows/deploy.yml).
 
-### Business report (n8n to Google Drive)
+`.env` only covers local runs. Add the same variables in the Trigger.dev dashboard under Environment Variables for Prod.
 
-The `business-report` task turns an n8n form submission into a `.docx` report in a Google Drive folder. n8n POSTs to a Trigger.dev hosted webhook endpoint, `n8n-business-report`.
+## External setup
 
-Payload, all 4 fields required:
+1. **Google OAuth:** create an OAuth client and get refresh tokens from the OAuth Playground.
+   - Sheets uses `GOOGLE_REFRESH_TOKEN`.
+   - Drive uses the `drive.file` scope and `GOOGLE_DRIVE_REFRESH_TOKEN`.
+   - Set the consent screen to Production. In Testing, tokens expire after 7 days.
+2. **Google Sheet:** `GOOGLE_SHEET_ID` is the part of the URL between `/d/` and `/edit`. The task writes the header row itself.
+3. **Drive folder:** run `setup-drive-folder` and put the returned id in `GOOGLE_DRIVE_FOLDER_ID`. The app must create the folder itself, because `drive.file` can't see folders made by hand.
+4. **n8n webhook:** in the Trigger.dev Webhooks page, copy the `n8n-business-report` URL and generate a secret. In n8n, POST JSON to that URL with an `x-report-secret` header. The body needs 4 fields: `companyName`, `industry`, `mainChallenge`, `goal`. Dev and Prod have different URLs and secrets.
 
-```json
-{ "companyName": "Acme", "industry": "Logistics", "mainChallenge": "...", "goal": "..." }
-```
+## Retries
 
-Setup:
-
-1. In Google Cloud, enable the Google Drive API for the OAuth client behind `GOOGLE_CLIENT_ID`.
-2. On the OAuth consent screen, add the scope `https://www.googleapis.com/auth/drive.file`. Set Publishing status to Production. In Testing, refresh tokens expire after 7 days.
-3. In the OAuth Playground (gear icon > "Use your own OAuth credentials"), authorize that scope and exchange the code for tokens. Put the refresh token in `GOOGLE_DRIVE_REFRESH_TOKEN`.
-4. Run `npm run dev`, then run the `setup-drive-folder` task. Put the returned id in `GOOGLE_DRIVE_FOLDER_ID` and restart dev. The app must create the folder itself, because `drive.file` can't see folders made by hand.
-5. On the Webhooks page, open `n8n-business-report`, copy the Webhook URL, and generate a secret.
-6. In n8n, create a Header Auth credential named `x-report-secret` with the secret as its value. Add an HTTP Request node after the Form Trigger: POST, the Webhook URL, that credential, and a JSON body mapping the form fields to the 4 keys above.
-
-Dev and Prod endpoints have different URLs and secrets. Update n8n when you switch.
-
-### Deployed tasks
-
-`.env` only covers local runs. Before the first deploy, add the same variables in the Trigger.dev dashboard under Environment Variables for Prod.
+Every task retries 3 times, at about 30s, 60s and 120s with jitter. `setup-drive-folder` never retries. See [trigger.config.ts](trigger.config.ts).

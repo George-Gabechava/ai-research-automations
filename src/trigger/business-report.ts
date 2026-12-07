@@ -6,7 +6,7 @@ import { buildReport, ReportInput, reportFileName } from "../lib/report-docx";
 import { isPermanentError, step } from "../lib/step";
 
 const TIMEZONE = "America/New_York";
-const MAX_ATTEMPTS = 3;
+const MAX_ATTEMPTS = 4;
 
 // The hosted URL n8n posts to. Trigger.dev rejects any request whose
 // x-report-secret header doesn't match the endpoint's secret, so no run starts for it.
@@ -35,7 +35,6 @@ export const businessReport = webhook({
   endpoint: n8nBusinessReport,
   // Claude takes roughly 20 to 60 seconds. 5 minutes leaves room for a retry inside the SDK.
   maxDuration: 300,
-  retry: { maxAttempts: MAX_ATTEMPTS, minTimeoutInMs: 5_000, maxTimeoutInMs: 60_000, factor: 2 },
   onEvent: async ({ event, endpoint, ctx }) => {
     const runId = ctx.run.id;
     const attempt = ctx.attempt.number;

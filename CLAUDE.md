@@ -7,7 +7,7 @@ AIS+ Skool Claude Phase 3 Automations. Background jobs and automations built on 
 - Trigger.dev project: "Phase 3 Automations" (`proj_svrsfuustwhxcxzquggt`), org `george-gabechava-6182`.
 - Node 24, npm, TypeScript, ESM.
 - CLI auth lives in `~/.config/trigger` (profile `default`). Never commit keys.
-- `.env` holds secrets and is gitignored. `.env.example` lists the names.
+- `.env` holds secrets and is gitignored. `ENV_NAMES` in `src/lib/env.ts` lists the names.
 
 ## Layout
 
