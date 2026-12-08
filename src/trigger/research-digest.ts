@@ -3,30 +3,14 @@ import { requireEnv } from "../lib/env";
 import { isPermanentError, step } from "../lib/step";
 import { makeFirecrawl, scrapeMany, searchNew } from "../lib/firecrawl";
 import { appendRow, makeSheets, readState, writeHeader, type Sheets } from "../lib/sheets";
-import { checkClaudeCredit, MODEL, synthesize, type TopicKind } from "../lib/synthesize";
+import { checkClaudeCredit, MODEL, synthesize } from "../lib/synthesize";
+import { parseTopics, type Topic } from "../lib/topics";
 
 const TIMEZONE = "America/New_York";
 const MAX_ATTEMPTS = 4;
 
-// 1 topic per run day. Keys are weekdays: 1 = Mon, 3 = Wed, 6 = Sat.
-// Query strings are first drafts. Tune them after the first few runs.
-const TOPICS: Record<number, { name: string; kind: TopicKind; query: string }> = {
-  1: {
-    name: "Focus & procrastination",
-    kind: "research",
-    query: "new study procrastination focus attention executive function",
-  },
-  3: {
-    name: "Habits & cravings",
-    kind: "research",
-    query: "new study habit formation cravings self-control",
-  },
-  6: {
-    name: "Claude Code agent workflows",
-    kind: "tech",
-    query: "Claude Code agent workflows automation new techniques",
-  },
-};
+// 1 topic per run day, read from RESEARCH_TOPICS (see src/lib/topics.ts).
+// Keys are weekdays: 1 = Mon, 3 = Wed, 6 = Sat.
 const FALLBACK_DAY = 1;
 
 const WEEKDAYS: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
@@ -59,6 +43,7 @@ export const researchDigest = schedules.task({
 
     // Step 1: secrets. Missing ones never fix themselves, so skip retries.
     let env: Record<"anthropic" | "firecrawl" | "clientId" | "clientSecret" | "refreshToken" | "sheetId", string>;
+    let topics: Record<number, Topic>;
     try {
       env = {
         anthropic: requireEnv("ANTHROPIC_API_KEY"),
@@ -68,6 +53,7 @@ export const researchDigest = schedules.task({
         refreshToken: requireEnv("GOOGLE_REFRESH_TOKEN"),
         sheetId: requireEnv("GOOGLE_SHEET_ID"),
       };
+      topics = parseTopics(requireEnv("RESEARCH_TOPICS"));
     } catch (err) {
       logger.error("env: failed", { error: String(err) });
       throw new AbortTaskRunError(String(err));
@@ -76,8 +62,9 @@ export const researchDigest = schedules.task({
 
     // Step 2: pick today's topic.
     const day = weekdayIn(scheduledAt, TIMEZONE);
-    const topic = TOPICS[day] ?? TOPICS[FALLBACK_DAY]!;
-    if (!TOPICS[day]) logger.warn("pickTopic: no topic for this weekday, using fallback", { day, FALLBACK_DAY });
+    const fallback = topics[FALLBACK_DAY] ?? Object.values(topics)[0]!;
+    const topic = topics[day] ?? fallback;
+    if (!topics[day]) logger.warn("pickTopic: no topic for this weekday, using fallback", { day, fallback: fallback.name });
     logger.log("pickTopic: done", { day, topic: topic.name, kind: topic.kind, query: topic.query });
 
     try {
