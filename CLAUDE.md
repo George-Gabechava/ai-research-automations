@@ -13,7 +13,7 @@ AI research and report automations. Background jobs built on Trigger.dev v4.
 
 - `trigger.config.ts`: project ref, runtime, retries, task dirs.
 - `src/trigger/`: every task. Each task is a named export with a unique `id`.
-- `.claude/skills/`: Trigger.dev agent skills, version-matched to SDK 4.8.5.
+- `.claude/skills/`: Trigger.dev agent skills, version-matched to SDK 4.9.4.
 - `.mcp.json`: Trigger.dev MCP server, restricted to the dev environment.
 
 ## Commands
