@@ -8,6 +8,7 @@ export const ENV_NAMES = [
   "GOOGLE_SHEET_ID",
   "GOOGLE_DRIVE_REFRESH_TOKEN",
   "GOOGLE_DRIVE_FOLDER_ID",
+  "RESEARCH_TOPICS",
 ] as const;
 
 export type EnvName = (typeof ENV_NAMES)[number];

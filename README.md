@@ -24,6 +24,12 @@ Requires Node 24 and a Trigger.dev account.
 3. `npm run dev`
 4. In the Trigger.dev dashboard, run `check-env` to confirm all variables are set.
 
+`RESEARCH_TOPICS` sets what `research-digest` searches. It's JSON keyed by weekday (0 = Sun to 6 = Sat). `kind` is `research` or `tech`. Example:
+
+```
+RESEARCH_TOPICS={"1":{"name":"AI automation news","kind":"tech","query":"new AI automation tools for small businesses"}}
+```
+
 ## Scripts
 
 | Script              | What it does                                              |
