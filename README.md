@@ -48,11 +48,17 @@ Requires Node 24 and a Trigger.dev account.
 3. `npm run dev`
 4. In the Trigger.dev dashboard, run `check-env` to confirm all variables are set.
 
-`RESEARCH_TOPICS` sets what `research-digest` searches. It's JSON keyed by weekday (0 = Sun to 6 = Sat). `kind` is `research` or `tech`. Example:
+## Customize the research digest
+
+**Topics:** set `RESEARCH_TOPICS` in `.env` and in the Trigger.dev dashboard for Prod. It's JSON keyed by weekday (0 = Sun to 6 = Sat). `kind` is `research` or `tech`. Example:
 
 ```
 RESEARCH_TOPICS={"1":{"name":"AI automation news","kind":"tech","query":"new AI automation tools for small businesses"}}
 ```
+
+**Schedule:** edit the `cron` property in [src/trigger/research-digest.ts](src/trigger/research-digest.ts). It runs at 4 AM ET on Mon, Wed and Sat (`0 4 * * 1,3,6`). Pushing to `main` deploys the change.
+
+Keep the 2 in sync. A topic only runs if its weekday is in the schedule. A scheduled day with no topic uses Monday's topic.
 
 ## Scripts
 
