@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-AIS+ Skool Claude Phase 3 Automations. Background jobs and automations built on Trigger.dev v4.
+AI research and report automations. Background jobs built on Trigger.dev v4.
 
 ## Setup
 

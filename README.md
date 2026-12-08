@@ -1,6 +1,9 @@
-# AIS Phase 3 Automations
+# AI Research & Report Automations
 
-Background jobs for AIS+ Skool Claude Phase 3, built on [Trigger.dev](https://trigger.dev) v4.
+Background jobs built on [Trigger.dev](https://trigger.dev) v4. They automate 2 manual tasks:
+
+1. **Research digest:** searches the web with Firecrawl, summarizes the results with Claude, and logs them to a Google Sheet 3 times a week.
+2. **Business report:** turns a form submission from n8n into a Word report in a Google Drive folder.
 
 ## Tasks
 

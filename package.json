@@ -1,8 +1,8 @@
 {
-  "name": "ais-phase3-automations",
+  "name": "ai-research-automations",
   "version": "0.1.0",
   "private": true,
-  "description": "AIS+ Skool Claude Phase 3 Automations, built on Trigger.dev.",
+  "description": "AI research and report automations, built on Trigger.dev.",
   "type": "module",
   "engines": {
     "node": ">=20"
