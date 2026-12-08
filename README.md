@@ -1,15 +1,39 @@
 # AI Research & Report Automations
 
+[![Deploy](https://github.com/George-Gabechava/ai-research-automations/actions/workflows/deploy.yml/badge.svg)](https://github.com/George-Gabechava/ai-research-automations/actions/workflows/deploy.yml)
+
 Background jobs built on [Trigger.dev](https://trigger.dev) v4. They automate 2 manual tasks:
 
 1. **Research digest:** searches the web with Firecrawl, summarizes the results with Claude, and logs them to a Google Sheet 3 times a week.
 2. **Business report:** turns a form submission from n8n into a Word report in a Google Drive folder.
 
+## How it works
+
+1. **Research digest:** Schedule (Mon, Wed, Sat) → Firecrawl search and scrape → Claude summary → new row in Google Sheet
+2. **Business report:** n8n form → webhook with secret → Trigger.dev task → Claude writes report → `.docx` in Google Drive
+
+## Example output
+
+**Research digest:** 1 row in the Google Sheet. Each run adds a summary, its sources, a status, and key findings.
+
+![A research digest row in Google Sheets](docs/images/research-sheet.png)
+
+**Business report:** the report for this test submission (inputs shortened):
+
+| Field           | Value                                                    |
+| --------------- | -------------------------------------------------------- |
+| `companyName`   | ACME Software Corp.                                      |
+| `industry`      | Software                                                 |
+| `mainChallenge` | Our engineers write solid code but work in silos. Projects stall between engineering, operations and sales. |
+| `goal`          | Hire George Gabechava, a full-stack developer who builds AI automations and works across teams. |
+
+<img src="docs/images/acme-report.png" alt="Generated business report for ACME Software Corp." width="600">
+
 ## Tasks
 
 | Task                 | Trigger                       | What it does                                                                                |
 | -------------------- | ----------------------------- | ------------------------------------------------------------------------------------------- |
-| `research-digest`    | Cron: Mon, Wed, Sat at 4 AM ET | Searches the web with Firecrawl, summarizes with Claude, and adds a row to a Google Sheet. |
+| `research-digest`    | Schedule: Mon, Wed, Sat at 4 AM ET | Searches the web with Firecrawl, summarizes with Claude, and adds a row to a Google Sheet. |
 | `business-report`    | Webhook from n8n              | Turns a form submission into a `.docx` report in a Google Drive folder.                    |
 | `setup-drive-folder` | Manual, run once              | Creates the Drive folder that `business-report` writes to.                                 |
 | `check-env`          | Manual                        | Lists which environment variables are set. It never prints values.                         |
