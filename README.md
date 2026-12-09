@@ -39,9 +39,18 @@ Background jobs built on [Trigger.dev](https://trigger.dev) v4. They automate 2 
 | `check-env`          | Manual                        | Lists which environment variables are set. It never prints values.                         |
 | `hello-world`        | Manual                        | Sample task.                                                                                |
 
-## Quick start
+## Requirements
 
-Requires Node 24 and a Trigger.dev account.
+1. Node 24
+2. Trigger.dev account
+3. Anthropic API key (Claude), for both tasks
+4. Firecrawl API key, for the research digest
+5. Google Cloud OAuth client with Sheets and Drive access
+6. n8n instance with a form, for the business report
+
+See [External setup](#external-setup) for the Google, n8n and deploy steps.
+
+## Quick start
 
 1. `npm install`
 2. Create `.env` in the project root. Add every name from `ENV_NAMES` in [src/lib/env.ts](src/lib/env.ts).
@@ -83,6 +92,7 @@ Every push to `main` deploys to prod through [.github/workflows/deploy.yml](.git
 2. **Google Sheet:** `GOOGLE_SHEET_ID` is the part of the URL between `/d/` and `/edit`. The task writes the header row itself.
 3. **Drive folder:** run `setup-drive-folder` and put the returned id in `GOOGLE_DRIVE_FOLDER_ID`. The app must create the folder itself, because `drive.file` can't see folders made by hand.
 4. **n8n webhook:** in the Trigger.dev Webhooks page, copy the `n8n-business-report` URL and generate a secret. In n8n, POST JSON to that URL with an `x-report-secret` header. The body needs 4 fields: `companyName`, `industry`, `mainChallenge`, `goal`. Dev and Prod have different URLs and secrets.
+5. **Auto deploy:** the GitHub workflow uses [Trusted publishing](https://trigger.dev/docs/deployment/trusted-publishing), so GitHub stores no Trigger.dev key. In the Trigger.dev dashboard, select Production, then open Security → Trusted publishing. Enter the GitHub owner and repository and save. Then click Enable, choose a scope (for example, the `main` branch), and save.
 
 ## Retries
 
