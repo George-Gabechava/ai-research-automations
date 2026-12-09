@@ -5,3 +5,6 @@ dist/
 # Secrets
 .env
 .env.*
+
+# Local backup copies of README images
+docs/images/*-old*.png
