@@ -11,8 +11,15 @@ export function isPermanentError(err: unknown): boolean {
   ) {
     return true;
   }
-  const e = err as { status?: number; code?: number | string; response?: { status?: number } };
-  const status = e?.status ?? e?.response?.status ?? (typeof e?.code === "number" ? e.code : undefined);
+  const e = err as {
+    status?: number;
+    code?: number | string;
+    response?: { status?: number };
+  };
+  const status =
+    e?.status ??
+    e?.response?.status ??
+    (typeof e?.code === "number" ? e.code : undefined);
   if (status === 401 || status === 403) return true;
   return String((err as Error)?.message ?? err).includes("invalid_grant");
 }
@@ -26,7 +33,12 @@ export async function step<T>(name: string, fn: () => Promise<T>): Promise<T> {
     logger.log(`${name}: done`, { ms: Date.now() - start });
     return result;
   } catch (err) {
-    logger.error(`${name}: failed`, { ms: Date.now() - start, error: String(err) });
-    throw Object.assign(err instanceof Error ? err : new Error(String(err)), { step: name });
+    logger.error(`${name}: failed`, {
+      ms: Date.now() - start,
+      error: String(err),
+    });
+    throw Object.assign(err instanceof Error ? err : new Error(String(err)), {
+      step: name,
+    });
   }
 }

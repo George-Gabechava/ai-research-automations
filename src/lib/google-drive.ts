@@ -1,7 +1,8 @@
 import { Readable } from "node:stream";
 import { auth, drive } from "@googleapis/drive";
 
-export const DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+export const DOCX_MIME =
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 
 export type DriveCreds = {
@@ -30,13 +31,28 @@ export async function findByRunId(d: Drive, folderId: string, runId: string) {
   return res.data.files?.[0];
 }
 
-export async function uploadDocx(d: Drive, folderId: string, name: string, body: Buffer, runId: string) {
+export async function uploadDocx(
+  d: Drive,
+  folderId: string,
+  name: string,
+  body: Buffer,
+  runId: string,
+) {
   const res = await d.files.create({
-    requestBody: { name, parents: [folderId], mimeType: DOCX_MIME, appProperties: { runId } },
+    requestBody: {
+      name,
+      parents: [folderId],
+      mimeType: DOCX_MIME,
+      appProperties: { runId },
+    },
     media: { mimeType: DOCX_MIME, body: Readable.from(body) },
     fields: "id, name, webViewLink",
   });
-  return { id: res.data.id!, name: res.data.name!, webViewLink: res.data.webViewLink ?? "" };
+  return {
+    id: res.data.id!,
+    name: res.data.name!,
+    webViewLink: res.data.webViewLink ?? "",
+  };
 }
 
 export async function createFolder(d: Drive, name: string) {
@@ -44,13 +60,22 @@ export async function createFolder(d: Drive, name: string) {
     requestBody: { name, mimeType: FOLDER_MIME },
     fields: "id, name, webViewLink",
   });
-  return { id: res.data.id!, name: res.data.name!, webViewLink: res.data.webViewLink ?? "" };
+  return {
+    id: res.data.id!,
+    name: res.data.name!,
+    webViewLink: res.data.webViewLink ?? "",
+  };
 }
 
 // Checks the folder exists and this token can see it. Gives a clear error before building the doc.
 export async function getFolder(d: Drive, folderId: string) {
-  const res = await d.files.get({ fileId: folderId, fields: "id, name, mimeType, trashed" });
-  if (res.data.mimeType !== FOLDER_MIME) throw new Error(`${folderId} is not a folder`);
-  if (res.data.trashed) throw new Error(`Folder ${res.data.name} is in the trash`);
+  const res = await d.files.get({
+    fileId: folderId,
+    fields: "id, name, mimeType, trashed",
+  });
+  if (res.data.mimeType !== FOLDER_MIME)
+    throw new Error(`${folderId} is not a folder`);
+  if (res.data.trashed)
+    throw new Error(`Folder ${res.data.name} is in the trash`);
   return { id: res.data.id!, name: res.data.name! };
 }

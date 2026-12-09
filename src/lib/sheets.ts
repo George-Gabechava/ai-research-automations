@@ -2,7 +2,15 @@ import { auth, sheets } from "@googleapis/sheets";
 
 export const TAB = "Sheet1";
 // Key findings is last so its long text can spill into the empty cells to its right.
-export const HEADER = ["Date", "Topic", "Summary", "Sources", "Status", "Run ID", "Key findings"] as const;
+export const HEADER = [
+  "Date",
+  "Topic",
+  "Summary",
+  "Sources",
+  "Status",
+  "Run ID",
+  "Key findings",
+] as const;
 export type Row = Partial<Record<(typeof HEADER)[number], string>>;
 
 // Column positions, 0-based, derived from HEADER so a reorder only means editing HEADER.
@@ -46,7 +54,13 @@ export async function readState(s: Sheets, topic: string) {
       if (url.trim()) seenUrls.add(url.trim());
     }
   }
-  return { hasHeader, isEmpty: rows.length === 0, seenUrls, runIds, rowCount: body.length };
+  return {
+    hasHeader,
+    isEmpty: rows.length === 0,
+    seenUrls,
+    runIds,
+    rowCount: body.length,
+  };
 }
 
 export async function writeHeader(s: Sheets) {

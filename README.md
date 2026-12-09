@@ -20,24 +20,24 @@ Background jobs built on [Trigger.dev](https://trigger.dev) v4. They automate 2 
 
 **Business report:** the report for this test submission (inputs shortened):
 
-| Field           | Value                                                    |
-| --------------- | -------------------------------------------------------- |
-| `companyName`   | ACME Software Corp.                                      |
-| `industry`      | Software                                                 |
+| Field           | Value                                                                                                       |
+| --------------- | ----------------------------------------------------------------------------------------------------------- |
+| `companyName`   | ACME Software Corp.                                                                                         |
+| `industry`      | Software                                                                                                    |
 | `mainChallenge` | Our engineers write solid code but work in silos. Projects stall between engineering, operations and sales. |
-| `goal`          | Hire George Gabechava, a full-stack developer who builds AI automations and works across teams. |
+| `goal`          | Hire George Gabechava, a full-stack developer who builds AI automations and works across teams.             |
 
 <img src="docs/images/acme-report.png" alt="Generated business report for ACME Software Corp." width="600">
 
 ## Tasks
 
-| Task                 | Trigger                       | What it does                                                                                |
-| -------------------- | ----------------------------- | ------------------------------------------------------------------------------------------- |
+| Task                 | Trigger                                 | What it does                                                                               |
+| -------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `research-digest`    | Schedule: Sun, Mon, Wed, Sat at 4 AM ET | Searches the web with Firecrawl, summarizes with Claude, and adds a row to a Google Sheet. |
-| `business-report`    | Webhook from n8n              | Turns a form submission into a `.docx` report in a Google Drive folder.                    |
-| `setup-drive-folder` | Manual, run once              | Creates the Drive folder that `business-report` writes to.                                 |
-| `check-env`          | Manual                        | Lists which environment variables are set. It never prints values.                         |
-| `hello-world`        | Manual                        | Sample task.                                                                                |
+| `business-report`    | Webhook from n8n                        | Turns a form submission into a `.docx` report in a Google Drive folder.                    |
+| `setup-drive-folder` | Manual, run once                        | Creates the Drive folder that `business-report` writes to.                                 |
+| `check-env`          | Manual                                  | Lists which environment variables are set. It never prints values.                         |
+| `hello-world`        | Manual                                  | Sample task.                                                                               |
 
 ## Requirements
 

@@ -17,7 +17,11 @@ export async function checkClaudeCredit(apiKey: string) {
     output_config: { effort: "low" },
     messages: [{ role: "user", content: "Reply with OK." }],
   });
-  return { model: PREFLIGHT_MODEL, inputTokens: res.usage.input_tokens, outputTokens: res.usage.output_tokens };
+  return {
+    model: PREFLIGHT_MODEL,
+    inputTokens: res.usage.input_tokens,
+    outputTokens: res.usage.output_tokens,
+  };
 }
 
 export type TopicKind = "research" | "tech";
@@ -45,10 +49,18 @@ Keep concrete techniques, new releases, and how-tos the reader could try this we
 Say which tool or version each finding applies to.`,
 };
 
-export async function synthesize(apiKey: string, topic: string, kind: TopicKind, pages: Page[]) {
+export async function synthesize(
+  apiKey: string,
+  topic: string,
+  kind: TopicKind,
+  pages: Page[],
+) {
   const client = new Anthropic({ apiKey });
   const docs = pages
-    .map((p, i) => `<page index="${i + 1}" url="${p.url}" title="${p.title}">\n${p.markdown}\n</page>`)
+    .map(
+      (p, i) =>
+        `<page index="${i + 1}" url="${p.url}" title="${p.title}">\n${p.markdown}\n</page>`,
+    )
     .join("\n\n");
 
   const response = await client.messages.parse({
@@ -60,10 +72,14 @@ export async function synthesize(apiKey: string, topic: string, kind: TopicKind,
   });
 
   if (response.stop_reason === "refusal") {
-    throw new Error(`Claude declined to summarize (${response.stop_details?.category ?? "no category"})`);
+    throw new Error(
+      `Claude declined to summarize (${response.stop_details?.category ?? "no category"})`,
+    );
   }
   if (!response.parsed_output) {
-    throw new Error(`Claude returned no valid digest (stop_reason ${response.stop_reason})`);
+    throw new Error(
+      `Claude returned no valid digest (stop_reason ${response.stop_reason})`,
+    );
   }
   return { digest: response.parsed_output, usage: response.usage };
 }

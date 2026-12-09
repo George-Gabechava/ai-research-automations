@@ -45,7 +45,10 @@ export async function writeReportContent(apiKey: string, input: ReportInput) {
     model: REPORT_MODEL,
     max_tokens: 16000,
     // Opus 5.5 always thinks. Medium effort is plenty for a 1-page brief.
-    output_config: { effort: "medium", format: betaZodOutputFormat(ReportContent) },
+    output_config: {
+      effort: "medium",
+      format: betaZodOutputFormat(ReportContent),
+    },
     // If a safety check declines, the API retries on a fallback model in the same call.
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
@@ -59,11 +62,15 @@ export async function writeReportContent(apiKey: string, input: ReportInput) {
     );
   }
   if (!response.parsed_output) {
-    throw new AbortTaskRunError(`Claude returned no valid report (stop_reason ${response.stop_reason})`);
+    throw new AbortTaskRunError(
+      `Claude returned no valid report (stop_reason ${response.stop_reason})`,
+    );
   }
   const out = response.parsed_output;
   if (out.recommendations.length === 0 || out.nextSteps.length === 0) {
-    throw new AbortTaskRunError("Claude returned a report with no recommendations or next steps");
+    throw new AbortTaskRunError(
+      "Claude returned a report with no recommendations or next steps",
+    );
   }
   const content: ReportContent = {
     summary: out.summary,

@@ -62,7 +62,9 @@ export async function searchNew(
 ) {
   const res = await fc.search(query, { limit: 10, tbs: "qdr:w" });
   const results = (res.web ?? []).flatMap((r) =>
-    "url" in r && typeof r.url === "string" ? [{ url: r.url, title: String(r.title ?? "") }] : [],
+    "url" in r && typeof r.url === "string"
+      ? [{ url: r.url, title: String(r.title ?? "") }]
+      : [],
   );
   // Compare by key, and add each kept result's key so 1 search can't return
   // the same page twice (e.g. /full and /pdf both in today's results).
@@ -84,16 +86,23 @@ export async function scrapeMany(
   targets: { url: string; title: string }[],
 ) {
   const settled = await Promise.allSettled(
-    targets.map((t) => fc.scrape(t.url, { formats: ["markdown"], onlyMainContent: true })),
+    targets.map((t) =>
+      fc.scrape(t.url, { formats: ["markdown"], onlyMainContent: true }),
+    ),
   );
   const pages: Page[] = [];
   const failed: { url: string; error: string }[] = [];
   settled.forEach((s, i) => {
     const t = targets[i]!;
     if (s.status === "fulfilled" && s.value.markdown) {
-      pages.push({ url: t.url, title: t.title, markdown: s.value.markdown.slice(0, MAX_PAGE_CHARS) });
+      pages.push({
+        url: t.url,
+        title: t.title,
+        markdown: s.value.markdown.slice(0, MAX_PAGE_CHARS),
+      });
     } else {
-      const error = s.status === "rejected" ? String(s.reason) : "empty markdown";
+      const error =
+        s.status === "rejected" ? String(s.reason) : "empty markdown";
       failed.push({ url: t.url, error });
     }
   });
