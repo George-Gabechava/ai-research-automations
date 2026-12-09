@@ -4,12 +4,12 @@
 
 Background jobs built on [Trigger.dev](https://trigger.dev) v4. They automate 2 manual tasks:
 
-1. **Research digest:** searches the web with Firecrawl, summarizes the results with Claude, and logs them to a Google Sheet 3 times a week.
+1. **Research digest:** searches the web with Firecrawl, summarizes the results with Claude, and logs them to a Google Sheet 4 times a week.
 2. **Business report:** turns a form submission from n8n into a Word report in a Google Drive folder.
 
 ## How it works
 
-1. **Research digest:** Schedule (Mon, Wed, Sat) → Firecrawl search and scrape → Claude summary → new row in Google Sheet
+1. **Research digest:** Schedule (Sun, Mon, Wed, Sat) → Firecrawl search and scrape → Claude summary → new row in Google Sheet
 2. **Business report:** n8n form → webhook with secret → Trigger.dev task → Claude writes report → `.docx` in Google Drive
 
 ## Example output
@@ -33,7 +33,7 @@ Background jobs built on [Trigger.dev](https://trigger.dev) v4. They automate 2 
 
 | Task                 | Trigger                       | What it does                                                                                |
 | -------------------- | ----------------------------- | ------------------------------------------------------------------------------------------- |
-| `research-digest`    | Schedule: Mon, Wed, Sat at 4 AM ET | Searches the web with Firecrawl, summarizes with Claude, and adds a row to a Google Sheet. |
+| `research-digest`    | Schedule: Sun, Mon, Wed, Sat at 4 AM ET | Searches the web with Firecrawl, summarizes with Claude, and adds a row to a Google Sheet. |
 | `business-report`    | Webhook from n8n              | Turns a form submission into a `.docx` report in a Google Drive folder.                    |
 | `setup-drive-folder` | Manual, run once              | Creates the Drive folder that `business-report` writes to.                                 |
 | `check-env`          | Manual                        | Lists which environment variables are set. It never prints values.                         |
@@ -56,7 +56,7 @@ Requires Node 24 and a Trigger.dev account.
 RESEARCH_TOPICS={"1":{"name":"AI automation news","kind":"tech","query":"new AI automation tools for small businesses"}}
 ```
 
-**Schedule:** edit the `cron` property in [src/trigger/research-digest.ts](src/trigger/research-digest.ts). It runs at 4 AM ET on Mon, Wed and Sat (`0 4 * * 1,3,6`). Pushing to `main` deploys the change.
+**Schedule:** edit the `cron` property in [src/trigger/research-digest.ts](src/trigger/research-digest.ts). It runs at 4 AM ET on Sun, Mon, Wed and Sat (`0 4 * * 0,1,3,6`). Pushing to `main` deploys the change.
 
 Keep the 2 in sync. A topic only runs if its weekday is in the schedule. A scheduled day with no topic uses Monday's topic.
 
