@@ -29,6 +29,7 @@ AI research and report automations. Background jobs built on Trigger.dev v4.
 - Voice for docs and commits: no em dashes, numerals for counts, active voice.
 
 <!-- TRIGGER.DEV SKILLS START -->
+
 ## Trigger.dev agent skills
 
 This project has Trigger.dev agent skills installed in `.claude/skills/`. Before writing or changing Trigger.dev code (background tasks, scheduled tasks, realtime, or chat.agent AI agents), load the most relevant skill: `trigger-authoring-tasks`, `trigger-getting-started`, `trigger-cost-savings`.

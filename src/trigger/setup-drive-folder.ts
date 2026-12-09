@@ -24,6 +24,9 @@ export const setupDriveFolder = task({
     logger.log("createFolder: start", { name });
     const folder = await createFolder(drive, name);
     logger.log("createFolder: done", folder);
-    return { ...folder, next: "Set GOOGLE_DRIVE_FOLDER_ID to this id, then restart npm run dev." };
+    return {
+      ...folder,
+      next: "Set GOOGLE_DRIVE_FOLDER_ID to this id, then restart npm run dev.",
+    };
   },
 });

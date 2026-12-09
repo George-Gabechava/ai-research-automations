@@ -20,28 +20,37 @@ Background jobs built on [Trigger.dev](https://trigger.dev) v4. They automate 2 
 
 **Business report:** the report for this test submission (inputs shortened):
 
-| Field           | Value                                                    |
-| --------------- | -------------------------------------------------------- |
-| `companyName`   | ACME Software Corp.                                      |
-| `industry`      | Software                                                 |
+| Field           | Value                                                                                                       |
+| --------------- | ----------------------------------------------------------------------------------------------------------- |
+| `companyName`   | ACME Software Corp.                                                                                         |
+| `industry`      | Software                                                                                                    |
 | `mainChallenge` | Our engineers write solid code but work in silos. Projects stall between engineering, operations and sales. |
-| `goal`          | Hire George Gabechava, a full-stack developer who builds AI automations and works across teams. |
+| `goal`          | Hire George Gabechava, a full-stack developer who builds AI automations and works across teams.             |
 
 <img src="docs/images/acme-report.png" alt="Generated business report for ACME Software Corp." width="600">
 
 ## Tasks
 
-| Task                 | Trigger                       | What it does                                                                                |
-| -------------------- | ----------------------------- | ------------------------------------------------------------------------------------------- |
+| Task                 | Trigger                                 | What it does                                                                               |
+| -------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `research-digest`    | Schedule: Sun, Mon, Wed, Sat at 4 AM ET | Searches the web with Firecrawl, summarizes with Claude, and adds a row to a Google Sheet. |
-| `business-report`    | Webhook from n8n              | Turns a form submission into a `.docx` report in a Google Drive folder.                    |
-| `setup-drive-folder` | Manual, run once              | Creates the Drive folder that `business-report` writes to.                                 |
-| `check-env`          | Manual                        | Lists which environment variables are set. It never prints values.                         |
-| `hello-world`        | Manual                        | Sample task.                                                                                |
+| `business-report`    | Webhook from n8n                        | Turns a form submission into a `.docx` report in a Google Drive folder.                    |
+| `setup-drive-folder` | Manual, run once                        | Creates the Drive folder that `business-report` writes to.                                 |
+| `check-env`          | Manual                                  | Lists which environment variables are set. It never prints values.                         |
+| `hello-world`        | Manual                                  | Sample task.                                                                               |
+
+## Requirements
+
+1. Node 24
+2. Trigger.dev account
+3. Anthropic API key (Claude), for both tasks
+4. Firecrawl API key, for the research digest
+5. Google Cloud OAuth client with Sheets and Drive access
+6. n8n instance with a form, for the business report
+
+See [External setup](#external-setup) for the Google, n8n and deploy steps.
 
 ## Quick start
-
-Requires Node 24 and a Trigger.dev account.
 
 1. `npm install`
 2. Create `.env` in the project root. Add every name from `ENV_NAMES` in [src/lib/env.ts](src/lib/env.ts).
@@ -83,6 +92,7 @@ Every push to `main` deploys to prod through [.github/workflows/deploy.yml](.git
 2. **Google Sheet:** `GOOGLE_SHEET_ID` is the part of the URL between `/d/` and `/edit`. The task writes the header row itself.
 3. **Drive folder:** run `setup-drive-folder` and put the returned id in `GOOGLE_DRIVE_FOLDER_ID`. The app must create the folder itself, because `drive.file` can't see folders made by hand.
 4. **n8n webhook:** in the Trigger.dev Webhooks page, copy the `n8n-business-report` URL and generate a secret. In n8n, POST JSON to that URL with an `x-report-secret` header. The body needs 4 fields: `companyName`, `industry`, `mainChallenge`, `goal`. Dev and Prod have different URLs and secrets.
+5. **Auto deploy:** the GitHub workflow uses [Trusted publishing](https://trigger.dev/docs/deployment/trusted-publishing), so GitHub stores no Trigger.dev key. In the Trigger.dev dashboard, select Production, then open Security → Trusted publishing. Enter the GitHub owner and repository and save. Then click Enable, choose a scope (for example, the `main` branch), and save.
 
 ## Retries
 

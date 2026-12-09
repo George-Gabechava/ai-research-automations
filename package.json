@@ -10,7 +10,9 @@
   "scripts": {
     "dev": "trigger dev",
     "typecheck": "tsc --noEmit",
-    "deploy": "trigger deploy"
+    "deploy": "trigger deploy",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
@@ -24,6 +26,7 @@
   "devDependencies": {
     "@trigger.dev/build": "^4.9.4",
     "@types/node": "^24.19.2",
+    "prettier": "3.10.2",
     "trigger.dev": "^4.9.4",
     "typescript": "^5.9.3"
   }
